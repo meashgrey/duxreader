@@ -141,3 +141,21 @@ test("GitHub labels restore their native variable formulas in both color modes",
   expect(css).not.toContain("nth-of-type");
   expect(siteCSS(new URL("https://example.org/meashgrey"))).toBe("");
 });
+
+test("ChatGPT scroll fade resolves currentColor to the background role", () => {
+  const maps = siteColorMaps(new URL("https://chatgpt.com/c/abc"));
+  const fade = maps.find(
+    (rule) => rule.selector === '[class*="app-shell-content-fade"]',
+  );
+  expect(fade).toEqual({
+    selector: '[class*="app-shell-content-fade"]',
+    property: "color",
+    target: "background",
+  });
+  // The fade paints with currentColor, so the mapped colour must be the page
+  // background, not a foreground tone that would show as a light band.
+  expect(compileColorMaps([fade!], colors)).toBe(
+    '[class*="app-shell-content-fade"]{color:#17121c!important;}',
+  );
+  expect(siteColorMaps(new URL("https://example.org/c/abc"))).toEqual([]);
+});
